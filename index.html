@@ -51,6 +51,18 @@
                 box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.25);
             }
 
+            .privacy-warning {
+                background: rgba(251, 191, 36, 0.15);
+                border: 1px solid rgba(251, 191, 36, 0.4);
+                color: #fde68a;
+                padding: 0.85rem 1rem;
+                border-radius: 0.75rem;
+                font-size: 0.9rem;
+                text-align: center;
+                margin-bottom: 1.25rem;
+                line-height: 1.4;
+            }
+
             .diary-toolbar {
                 display: flex;
                 gap: 0.5rem;
@@ -118,7 +130,6 @@
               --primary-shadow: #2e1065;
               --light: #d9d9d9;
               --zinc-800: #18181b;
-              --bg-linear: linear-gradient(0deg, var(--primary) 50%, var(--light) 125%);
 
               position: relative;
               display: flex;
@@ -300,6 +311,9 @@
                     <h3 class="SmallerFontCenter">Personal Diary</h3>
 
                     <div class="diary-container">
+                        <div class="privacy-warning">
+                            ⚠️ Notice: Entries are stored locally via browser cookies and absolute privacy or encryption cannot be guaranteed on shared or public devices. ⚠️
+                        </div>
                         <div class="diary-toolbar">
                             <button type="button" onclick="formatText('bold')"><b>B</b></button>
                             <button type="button" onclick="insertImage()">Insert Image URL</button>
