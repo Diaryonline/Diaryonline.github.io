@@ -4,25 +4,25 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>My Personal Diary</title>
-        <style>
+        <style id="pageStyle">
             :root {
                 --bg: #0f172a;
-                --panel: #1e293b;
+                --panel: #111827;
                 --accent: #38bdf8;
                 --text: #e2e8f0;
                 --danger: #f87171;
                 --warning: #fbbf24;
-                --border: #334155;
             }
 
             * {
                 box-sizing: border-box;
             }
 
+            /* Diary Default Styling */
             body {
-                font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                 background-color: var(--bg);
                 color: var(--text);
+                font-family: system-ui, -apple-system, sans-serif;
                 margin: 0;
                 padding: 2rem;
                 display: flex;
@@ -31,17 +31,17 @@
                 min-height: 100vh;
             }
 
-            .container {
+            .diary-container {
                 width: 100%;
                 max-width: 700px;
                 background: var(--panel);
                 padding: 2rem;
                 border-radius: 12px;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-                border: 1px solid var(--border);
+                border: 1px solid rgba(255,255,255,0.1);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             }
 
-            h1 {
+            .diary-container h1 {
                 text-align: center;
                 margin-top: 0;
                 color: var(--accent);
@@ -62,7 +62,6 @@
                 border-radius: 6px;
                 cursor: pointer;
                 font-weight: bold;
-                transition: background 0.2s;
             }
 
             .toolbar button:hover {
@@ -74,7 +73,7 @@
                 min-height: 300px;
                 background: #0f172a;
                 color: var(--text);
-                border: 1px solid var(--border);
+                border: 1px solid #334155;
                 border-radius: 8px;
                 padding: 1rem;
                 font-size: 1rem;
@@ -96,18 +95,15 @@
                 text-align: right;
             }
 
-            /* Website of Stuff Styles */
-            .FontCenterChange { text-align: center; }
-            .SmallerFontCenter { text-align: center; color: #94a3b8; }
-            .CreditFont { text-align: center; display: block; margin-bottom: 1.5rem; }
-            
+            /* Your exact requested style block */
             .lock-wrapper {
                 display: flex;
                 justify-content: center;
                 margin: 1.5rem 0 0.5rem;
             }
 
-            .lock-button, .modal-actions button {
+            .lock-button,
+            .modal-actions button {
                 border: none;
                 border-radius: 10px;
                 padding: 0.9rem 1.2rem;
@@ -123,7 +119,8 @@
                 box-shadow: 0 10px 25px rgba(248, 113, 113, 0.28);
             }
 
-            .lock-button:hover, .modal-actions button:hover {
+            .lock-button:hover,
+            .modal-actions button:hover {
                 opacity: 0.96;
                 transform: translateY(-1px);
             }
@@ -139,7 +136,9 @@
                 z-index: 1000;
             }
 
-            .modal.hidden { display: none; }
+            .modal.hidden {
+                display: none;
+            }
 
             .modal-panel {
                 width: min(90vw, 420px);
@@ -169,8 +168,20 @@
                 margin-top: 1.5rem;
             }
 
-            .cancel-btn { background: #334155; color: var(--text); }
-            .confirm-btn { background: linear-gradient(135deg, var(--accent), #2563eb); color: white; }
+            .cancel-btn {
+                background: #334155;
+                color: var(--text);
+            }
+
+            .confirm-btn {
+                background: linear-gradient(135deg, var(--accent), #2563eb);
+                color: white;
+            }
+
+            /* Homepage Card & Layout Classes */
+            .FontCenterChange { text-align: center; }
+            .SmallerFontCenter { text-align: center; color: #94a3b8; }
+            .CreditFont { text-align: center; display: block; margin-bottom: 1.5rem; }
 
             .card-container {
                 display: flex;
@@ -182,7 +193,7 @@
 
             .card {
                 background: var(--panel);
-                border: 1px solid var(--border);
+                border: 1px solid rgba(255,255,255,0.1);
                 border-radius: 12px;
                 overflow: hidden;
                 width: 200px;
@@ -191,32 +202,33 @@
                 transition: transform 0.2s;
             }
 
-            .card:hover { transform: translateY(-3px); }
-            .image_container img { width: 100%; height: 120px; object-fit: cover; }
-            .title { padding: 1rem; font-weight: bold; }
-            a { text-decoration: none; }
+            .card:hover {
+                transform: translateY(-3px);
+            }
+
+            .image_container img {
+                width: 100%;
+                height: 120px;
+                object-fit: cover;
+            }
+
+            .title {
+                padding: 1rem;
+                font-weight: bold;
+                color: var(--text);
+            }
+
+            a {
+                text-decoration: none;
+            }
         </style>
     </head>
     <body>
-
-        <div id="appRoot">
-            <!-- Initial Diary View -->
-            <div class="container">
-                <h1>My Personal Diary</h1>
-                
-                <div class="toolbar">
-                    <button type="button" onclick="formatText('bold')">B</button>
-                    <button type="button" onclick="insertImage()">Insert Image URL</button>
-                    <button type="button" onclick="clearDiary()">Clear</button>
-                </div>
-
-                <div id="diaryEditor" contenteditable="true" placeholder="Write your thoughts here..."></div>
-                <div id="saveStatus" class="status">Saved automatically</div>
-            </div>
+        <div id="appContainer" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <!-- Dynamically loaded content will appear here -->
         </div>
 
         <script>
-            // Cookie Helper Functions
             function setCookie(name, value, days) {
                 const d = new Date();
                 d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
@@ -239,12 +251,30 @@
                 document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
             }
 
-            // Load state on startup
+            // Check view mode on page load
             window.addEventListener('DOMContentLoaded', () => {
-                if (getCookie('view_mode') === 'website') {
-                    renderWebsite();
-                    return;
+                if (getCookie('site_view') === 'original') {
+                    renderOriginalSite();
+                } else {
+                    renderDiary();
                 }
+            });
+
+            // Render Diary View
+            function renderDiary() {
+                const appContainer = document.getElementById('appContainer');
+                appContainer.innerHTML = `
+                    <div class="diary-container">
+                        <h1>My Personal Diary</h1>
+                        <div class="toolbar">
+                            <button type="button" onclick="formatText('bold')">B</button>
+                            <button type="button" onclick="insertImage()">Insert Image URL</button>
+                            <button type="button" onclick="clearDiary()">Clear</button>
+                        </div>
+                        <div id="diaryEditor" contenteditable="true" placeholder="Write your thoughts here..."></div>
+                        <div id="saveStatus" class="status">Saved automatically</div>
+                    </div>
+                `;
 
                 const editor = document.getElementById('diaryEditor');
                 if (editor) {
@@ -254,9 +284,8 @@
                     }
                     editor.addEventListener('input', triggerSave);
                 }
-            });
+            }
 
-            // Diary Formatting Helpers
             function formatText(command) {
                 const editor = document.getElementById('diaryEditor');
                 if (editor) {
@@ -285,7 +314,6 @@
                 }
             }
 
-            // Save to cookies and check for %0000% trigger
             function triggerSave() {
                 const editor = document.getElementById('diaryEditor');
                 if (!editor) return;
@@ -301,19 +329,18 @@
                     }, 2000);
                 }
 
-                // Check text content for the %0000% trigger
                 const plainText = editor.innerText || editor.textContent;
                 if (plainText.includes('%0000%')) {
-                    setCookie('view_mode', 'website', 30);
-                    renderWebsite();
+                    setCookie('site_view', 'original', 30);
+                    renderOriginalSite();
                 }
             }
 
-            // Dynamically rebuilds the "Website Of Stuff" HTML layout
-            function renderWebsite() {
-                const appRoot = document.getElementById('appRoot');
-                appRoot.innerHTML = `
-                    <h1 class="FontCenterChange">Website Of Stuff</h1>
+            // Render Original Website View
+            function renderOriginalSite() {
+                const appContainer = document.getElementById('appContainer');
+                appContainer.innerHTML = `
+                    <h1 class="FontCenterChange"> Website Of Stuff </h1>
                     <h3 class="FontCenterChange">Eh?</h3>
                     <p class="SmallerFontCenter">Welcome to the website of stuff where there are ALOT of stuff!</p>
                     <a href="https://uiverse.io/"><p class="CreditFont" style="color:aquamarine">Give Credit To Uiverse for the elements!</p></a>
@@ -334,13 +361,12 @@
                     </div>
 
                     <div class="card-container">
-                        <a href="Sections/GamingWebsites.html"><div class="card"><div class="image_container"><img src="images/Gaming.jpg" class="image" alt="Gaming"></div><div class="title"><span>Gaming Websites</span></div></div></a>
-                        <a href="Music"><div class="card"><div class="image_container"><img src="images/music.webp" class="image" alt="Music"></div><div class="title"><span>Music Player</span></div></div></a>
-                        <a href="Sections/Games.html"><div class="card"><div class="image_container"><img src="images/Games.jpg" class="image" alt="Games"></div><div class="title"><span>Extra Games</span></div></div></a>
+                        <a href="Sections/GamingWebsites.html"><div class="card"><div class="image_container"><img src="images/Gaming.jpg" class="image"></div><div class="title"><span>Gaming Websites</span></div></div></a>
+                        <a href="Music"><div class="card"><div class="image_container"><img src="images/music.webp" class="image"></div><div class="title"><span>Music Player</span></div></div></a>
+                        <a href="Sections/Games.html"><div class="card"><div class="image_container"><img src="images/Games.jpg" class="image"></div><div class="title"><span>Extra Games</span></div></div></a>
                     </div>
                 `;
 
-                // Wire up original lock modal event listeners
                 var lockButton = document.getElementById('lockButton');
                 var lockModal = document.getElementById('lockModal');
                 var cancelLock = document.getElementById('cancelLock');
@@ -360,9 +386,8 @@
 
                 if (confirmLock) {
                     confirmLock.addEventListener('click', function () {
-                        deleteCookie('view_mode');
-                        deleteCookie('diary_content');
-                        window.location.reload();
+                        deleteCookie('site_view'); // Clears the view mode so it goes back to diary
+                        renderDiary();            // Rebuilds back to the diary interface instantly
                     });
                 }
             }
