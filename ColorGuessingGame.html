@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Memory — RGB Tune Game</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f3d;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stats {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      gap: 14px;
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .swatch-area {
+      position: relative;
+      height: 170px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .swatch-area.hidden-mode {
+      background: #12151d;
+    }
+
+    .overlay-badge {
+      background: rgba(15, 17, 23, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .compare-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .compare-grid.active {
+      display: grid;
+    }
+
+    .compare-box {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+    }
+
+    .compare-box span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .compare-box code {
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 56px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .channel-r { color: #f87171; }
+    .channel-g { color: #4ade80; }
+    .channel-b { color: #60a5fa; }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .channel-val {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .result-box {
+      background: #12151d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .result-box.active {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Color Memory</h1>
+      <div class="stats">
+        <div>Round <strong id="roundNum">1</strong></div>
+        <div>Avg <strong id="avgScore">—</strong></div>
+        <div>Best <strong id="bestScore">—</strong></div>
+      </div>
+    </header>
+
+    <div id="memorizeSwatch" class="swatch-area">
+      <div id="statusBadge" class="overlay-badge">Memorize this color... (3s)</div>
+    </div>
+
+    <div id="compareGrid" class="compare-grid">
+      <div id="targetBox" class="compare-box">
+        <span>Target</span>
+        <code id="targetRgbText"></code>
+      </div>
+      <div id="guessBox" class="compare-box">
+        <span>Your Guess</span>
+        <code id="guessRgbText"></code>
+      </div>
+    </div>
+
+    <div class="sliders">
+      <div class="slider-row">
+        <span class="channel-label channel-r">R</span>
+        <input id="rSlider" type="range" min="0" max="255" value="128" disabled />
+        <span id="rVal" class="channel-val">128</span>
+      </div>
+      <div class="slider-row">
+        <span class="channel-label channel-g">G</span>
+        <input id="gSlider" type="range" min="0" max="255" value="128" disabled />
+        <span id="gVal" class="channel-val">128</span>
+      </div>
+      <div class="slider-row">
+        <span class="channel-label channel-b">B</span>
+        <input id="bSlider" type="range" min="0" max="255" value="128" disabled />
+        <span id="bVal" class="channel-val">128</span>
+      </div>
+    </div>
+
+    <div id="resultBox" class="result-box"></div>
+
+    <div class="actions">
+      <button id="hideNowBtn" class="secondary" type="button">Hide Now</button>
+      <button id="submitBtn" class="primary" type="button" disabled>Lock In Color</button>
+      <button id="nextBtn" class="primary" type="button" style="display: none;">Next Color</button>
+    </div>
+
+    <p class="hint">
+      Accuracy is based on 3D RGB distance—90%+ is a great match!
+    </p>
+  </main>
+
+  <script>
+    const MEMORIZE_SECONDS = 3;
+    const MAX_RGB_DIST = Math.sqrt(255 ** 2 * 3); // ~441.67
+
+    let target = { r: 0, g: 0, b: 0 };
+    let phase = "memorize"; // "memorize" | "tune" | "reveal"
+    let countdown = MEMORIZE_SECONDS;
+    let timerId = null;
+    let round = 1;
+    let scores = [];
+
+    const memorizeSwatch = document.getElementById("memorizeSwatch");
+    const statusBadge = document.getElementById("statusBadge");
+    const compareGrid = document.getElementById("compareGrid");
+    const targetBox = document.getElementById("targetBox");
+    const guessBox = document.getElementById("guessBox");
+    const targetRgbText = document.getElementById("targetRgbText");
+    const guessRgbText = document.getElementById("guessRgbText");
+
+    const rSlider = document.getElementById("rSlider");
+    const gSlider = document.getElementById("gSlider");
+    const bSlider = document.getElementById("bSlider");
+    const rVal = document.getElementById("rVal");
+    const gVal = document.getElementById("gVal");
+    const bVal = document.getElementById("bVal");
+
+    const resultBox = document.getElementById("resultBox");
+    const hideNowBtn = document.getElementById("hideNowBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const roundNum = document.getElementById("roundNum");
+    const avgScore = document.getElementById("avgScore");
+    const bestScore = document.getElementById("bestScore");
+
+    function randChannel() {
+      return Math.floor(Math.random() * 256);
+    }
+
+    function fmtRgb({ r, g, b }) {
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function getGuess() {
+      return {
+        r: Number(rSlider.value),
+        g: Number(gSlider.value),
+        b: Number(bSlider.value)
+      };
+    }
+
+    function syncSlidersUI() {
+      const g = getGuess();
+      rVal.textContent = g.r;
+      gVal.textContent = g.g;
+      bVal.textContent = g.b;
+
+      if (phase === "tune") {
+        memorizeSwatch.style.backgroundColor = fmtRgb(g);
+      }
+    }
+
+    function startMemorizePhase() {
+      clearInterval(timerId);
+      phase = "memorize";
+      countdown = MEMORIZE_SECONDS;
+
+      target = { r: randChannel(), g: randChannel(), b: randChannel() };
+
+      // Reset sliders to neutral gray
+      rSlider.value = gSlider.value = bSlider.value = 128;
+      rSlider.disabled = gSlider.disabled = bSlider.disabled = true;
+      syncSlidersUI();
+
+      memorizeSwatch.style.display = "flex";
+      memorizeSwatch.classList.remove("hidden-mode");
+      memorizeSwatch.style.backgroundColor = fmtRgb(target);
+
+      statusBadge.style.display = "block";
+      statusBadge.textContent = `Memorize this color... (${countdown}s)`;
+
+      compareGrid.classList.remove("active");
+      resultBox.classList.remove("active");
+
+      hideNowBtn.style.display = "inline-block";
+      hideNowBtn.disabled = false;
+      submitBtn.style.display = "inline-block";
+      submitBtn.disabled = true;
+      nextBtn.style.display = "none";
+      roundNum.textContent = round;
+
+      timerId = setInterval(() => {
+        countdown -= 1;
+        if (countdown > 0) {
+          statusBadge.textContent = `Memorize this color... (${countdown}s)`;
+        } else {
+          enterTunePhase();
+        }
+      }, 1000);
+    }
+
+    function enterTunePhase() {
+      clearInterval(timerId);
+      if (phase !== "memorize") return;
+      phase = "tune";
+
+      statusBadge.style.display = "none";
+      memorizeSwatch.classList.add("hidden-mode");
+      memorizeSwatch.style.backgroundColor = fmtRgb(getGuess());
+
+      rSlider.disabled = gSlider.disabled = bSlider.disabled = false;
+      hideNowBtn.disabled = true;
+      submitBtn.disabled = false;
+    }
+
+    function calculateAccuracy(a, b) {
+      const dist = Math.sqrt((a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2);
+      const pct = Math.max(0, (1 - dist / MAX_RGB_DIST) * 100);
+      return { accuracy: pct, dist: Math.round(dist) };
+    }
+
+    function revealResult() {
+      phase = "reveal";
+      const guess = getGuess();
+      const { accuracy, dist } = calculateAccuracy(target, guess);
+      const roundedAcc = Number(accuracy.toFixed(1));
+
+      scores.push(roundedAcc);
+      const avg = (scores.reduce((sum, n) => sum + n, 0) / scores.length).toFixed(1);
+      const best = Math.max(...scores).toFixed(1);
+
+      avgScore.textContent = `${avg}%`;
+      bestScore.textContent = `${best}%`;
+
+      rSlider.disabled = gSlider.disabled = bSlider.disabled = true;
+      memorizeSwatch.style.display = "none";
+
+      targetBox.style.backgroundColor = fmtRgb(target);
+      guessBox.style.backgroundColor = fmtRgb(guess);
+      targetRgbText.textContent = fmtRgb(target);
+      guessRgbText.textContent = fmtRgb(guess);
+      compareGrid.classList.add("active");
+
+      const diffR = guess.r - target.r;
+      const diffG = guess.g - target.g;
+      const diffB = guess.b - target.b;
+      const fmtDelta = (d) => (d > 0 ? `+${d}` : `${d}`);
+
+      resultBox.innerHTML = `
+        <strong>Match Score: ${roundedAcc}%</strong> (RGB distance: ${dist})<br />
+        Channel deltas (Guess − Target):
+        <span class="channel-r">R ${fmtDelta(diffR)}</span> ·
+        <span class="channel-g">G ${fmtDelta(diffG)}</span> ·
+        <span class="channel-b">B ${fmtDelta(diffB)}</span>
+      `;
+      resultBox.classList.add("active");
+
+      hideNowBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      nextBtn.style.display = "inline-block";
+    }
+
+    [rSlider, gSlider, bSlider].forEach((slider) => {
+      slider.addEventListener("input", syncSlidersUI);
+    });
+
+    hideNowBtn.addEventListener("click", enterTunePhase);
+    submitBtn.addEventListener("click", revealResult);
+    nextBtn.addEventListener("click", () => {
+      round += 1;
+      startMemorizePhase();
+    });
+
+    startMemorizePhase();
+  </script>
+</body>
+</html>
